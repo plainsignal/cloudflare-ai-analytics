@@ -20,6 +20,17 @@ Click **Deploy to Cloudflare** above. Cloudflare copies this template to your Gi
 - `PLAINSIGNAL_DOMAIN_ID`: your Domain id;
 - `PLAINSIGNAL_BOT_TOKEN`: your bot token, stored as a secret.
 
+### "You must reinstall the Cloudflare GitHub App to use templates"
+
+If Cloudflare shows this, its connection to your GitHub account needs a fresh install ([Cloudflare's guide](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#reinstall-the-cloudflare-github-app)):
+
+1. On GitHub, open **Settings > Applications > Installed GitHub Apps**, or your organization's settings. Next to **Cloudflare Workers and Pages**, click **Configure**, then **Uninstall**.
+2. In the Cloudflare dashboard, go to **Workers & Pages > Create** and choose to import an existing Git repository.
+3. Add your GitHub account, then install and authorize the app.
+4. Click **Deploy to Cloudflare** again.
+
+If other Cloudflare Pages or Workers projects build from the same GitHub account, give the app access to their repositories again at step 3: their automatic builds stop until you do. To avoid this, deploy [without the button](#without-the-button) instead.
+
 ## 3. Put the Worker in front of your website
 
 Your website must be on Cloudflare, with its DNS records proxied (orange cloud). In the Cloudflare dashboard, open the Worker, then **Settings > Domains & Routes > Add > Route**:
