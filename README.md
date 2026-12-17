@@ -15,21 +15,29 @@ The bot token lasts 5 years and can only send bot page views for this one websit
 
 ## 2. Deploy
 
-Click **Deploy to Cloudflare** above. Cloudflare copies this template to your GitHub or GitLab account and asks for:
+Two ways. Both end with the same Worker.
+
+### A. In the Cloudflare dashboard, no GitHub needed
+
+1. **Workers & Pages > Create > Worker > Start with Hello World**. Name it, for example `plainsignal-bot-tracking`, and click **Deploy**.
+2. Click **Edit code**, replace all of it with [src/index.js](https://raw.githubusercontent.com/plainsignal/cloudflare-ai-analytics/main/src/index.js), and click **Deploy**.
+3. In the Worker's **Settings > Variables and Secrets**, add:
+   - type **Text**, name `PLAINSIGNAL_DOMAIN_ID`, value: your Domain id;
+   - type **Secret**, name `PLAINSIGNAL_BOT_TOKEN`, value: your bot token.
+
+### B. With the Deploy to Cloudflare button
+
+Click **Deploy to Cloudflare** above. Cloudflare copies this template into a new repository in your GitHub or GitLab account and asks for:
 
 - `PLAINSIGNAL_DOMAIN_ID`: your Domain id;
 - `PLAINSIGNAL_BOT_TOKEN`: your bot token, stored as a secret.
 
-### "You must reinstall the Cloudflare GitHub App to use templates"
+To create that repository, Cloudflare's GitHub app needs **Read and write access to Administration** on your GitHub account. Installs made before templates existed don't have it. Cloudflare then answers *"You must reinstall the Cloudflare GitHub App to use templates"*, even after you choose an account on the deploy page. Either use way A, or give the app that access:
 
-If Cloudflare shows this, its connection to your GitHub account needs a fresh install ([Cloudflare's guide](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#reinstall-the-cloudflare-github-app)):
+- open [github.com/settings/installations](https://github.com/settings/installations) (for an organization: its **Settings > GitHub Apps**). If **Cloudflare Workers and Pages** shows a pending request for it, review and accept it;
+- if there is none, reinstall the app ([Cloudflare's guide](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#reinstall-the-cloudflare-github-app)): **Configure > Uninstall** on that page, then in Cloudflare **Workers & Pages > Create**, import a Git repository and install the app again. Other Cloudflare projects that build from the same GitHub account stop building until the app has access to their repositories again.
 
-1. On GitHub, open **Settings > Applications > Installed GitHub Apps**, or your organization's settings. Next to **Cloudflare Workers and Pages**, click **Configure**, then **Uninstall**.
-2. In the Cloudflare dashboard, go to **Workers & Pages > Create** and choose to import an existing Git repository.
-3. Add your GitHub account, then install and authorize the app.
-4. Click **Deploy to Cloudflare** again.
-
-If other Cloudflare Pages or Workers projects build from the same GitHub account, give the app access to their repositories again at step 3: their automatic builds stop until you do. To avoid this, deploy [without the button](#without-the-button) instead.
+Then click **Deploy to Cloudflare** again.
 
 ## 3. Put the Worker in front of your website
 
@@ -55,7 +63,7 @@ The visit then shows under bot traffic for the website in PlainSignal. If it doe
 
 A missing or wrong `PLAINSIGNAL_DOMAIN_ID` or `PLAINSIGNAL_BOT_TOKEN` is logged as `PlainSignal: set PLAINSIGNAL_DOMAIN_ID ...`, and nothing is sent.
 
-## Without the button
+## With Wrangler
 
 ```sh
 npm install
