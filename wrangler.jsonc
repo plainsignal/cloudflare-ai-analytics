@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plainsignal-bot-tracking",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "PLAINSIGNAL_DOMAIN_ID": ""
+  }
+  // After deploying, add a route for your website in the Cloudflare dashboard:
+  // Worker > Settings > Domains & Routes > Add > Route, for example example.com/*
+  // and www.example.com/*.
+}

@@ -1,0 +1,26 @@
+{
+  "name": "cloudflare-ai-analytics",
+  "version": "1.0.0",
+  "description": "Track AI and LLM bot visits to your website in PlainSignal with a Cloudflare Worker",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "cloudflare": {
+    "bindings": {
+      "PLAINSIGNAL_DOMAIN_ID": {
+        "description": "Your website's **Domain id** (11 characters), from PlainSignal: the website's settings, section *AI and LLM bot tracking*."
+      },
+      "PLAINSIGNAL_BOT_TOKEN": {
+        "description": "Your website's **bot token**, from the same section: click *Create token*. It is kept as a secret, lasts 5 years and only sends bot page views for that website."
+      }
+    }
+  }
+}
