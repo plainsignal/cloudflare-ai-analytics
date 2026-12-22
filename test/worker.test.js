@@ -60,6 +60,23 @@ test('a bot gets the site unchanged and a bot page view is sent in the backgroun
   assert.match(body.b.ci, /^203\.0\.113\.7Mozilla/)
 })
 
+test('Google-Agent is tracked, on mobile and desktop', async () => {
+  // User agents from https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers#google-agent
+  for (const ua of [
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/W.X.Y.Z Mobile Safari/537.36 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/W.X.Y.Z Safari/537.36'
+  ]) {
+    calls = []
+    waits = []
+    const res = await worker.fetch(req(ua), env, ctx)
+    assert.equal(await res.text(), 'the site')
+    assert.equal(waits.length, 1, ua)
+    await Promise.all(waits)
+    const sent = calls.find((c) => c.url.startsWith('https://eu.plainsignal.com/'))
+    assert.equal(sent?.url, 'https://eu.plainsignal.com/s/0000000001C/19', ua)
+  }
+})
+
 test('missing settings send nothing and never break the site', async () => {
   for (const bad of [{}, { PLAINSIGNAL_DOMAIN_ID: 'short', PLAINSIGNAL_BOT_TOKEN: 't' }, { PLAINSIGNAL_DOMAIN_ID: '0000000001C' }]) {
     calls = []
