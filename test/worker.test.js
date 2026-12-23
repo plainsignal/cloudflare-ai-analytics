@@ -77,6 +77,61 @@ test('Google-Agent is tracked, on mobile and desktop', async () => {
   }
 })
 
+// Current AI agents and crawlers, with the user agent each vendor publishes
+// where there is one. Many also name Chrome.
+const AI_USER_AGENTS = {
+  'Claude-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/154.0.0.0 Safari/537.36',
+  'OAI-AdsBot': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-AdsBot/1.0; +https://openai.com/adsbot',
+  'Google-GeminiNotebook': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 (compatible; Google-GeminiNotebook; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-gemininotebook)',
+  'Google-NotebookLM': 'Google-NotebookLM',
+  'Google-Gemini-CLI': 'Mozilla/5.0 (compatible; Google-Gemini-CLI/1.0; +https://github.com/google-gemini/gemini-cli)',
+  'Google-CloudVertexBot': 'Google-CloudVertexBot',
+  'meta-webindexer': 'meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers)',
+  'Amzn-SearchBot': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1) Chrome/W.X.Y.Z Safari/537.36',
+  'Amzn-User': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-User/0.1) Chrome/W.X.Y.Z Safari/537.36',
+  NovaAct: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Agent-NovaAct/0.9',
+  'MistralAI-Index': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/1.0; +https://docs.mistral.ai/robots)',
+  'MistralAI-Training': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)',
+  'Mistral-Vibe': 'Mistral-Vibe/2.0.0 (user-initiated fetch)',
+  KimiBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; KimiBot/1.0; +https://www.kimi.com/policies/kimi-crawlers',
+  'Kimi-SearchBot': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Kimi-SearchBot/1.0; +https://www.kimi.com/policies/kimi-crawlers',
+  'Kimi-User': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Kimi-User/1.0; +https://www.kimi.com/policies/kimi-crawlers',
+  ExaSearchBot: 'Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)',
+  ExaUser: 'Mozilla/5.0 (compatible; ExaUser/1.0; +https://exauser.crawler.exa.ai)',
+  'grok-agent': 'Mozilla/5.0 (compatible; grok-agent/1.0; +https://x.ai)',
+  QwenCode: 'QwenCode/0.5.0 (linux; x64)',
+  YouBot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; YouBot/1.0; +https://docs.you.com/youbot; env:prod) Chrome/X.X.X.X Safari/537.36',
+  BingPreview: 'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/534+ (KHTML, like Gecko) BingPreview/1.0b'
+}
+
+for (const [token, ua] of Object.entries(AI_USER_AGENTS)) {
+  test(`${token} is tracked`, async () => {
+    const res = await worker.fetch(req(ua), env, ctx)
+    assert.equal(await res.text(), 'the site')
+    assert.equal(waits.length, 1)
+    await Promise.all(waits)
+    const sent = calls.find((c) => c.url.startsWith('https://eu.plainsignal.com/'))
+    assert.equal(sent?.url, 'https://eu.plainsignal.com/s/0000000001C/19')
+    assert.equal(JSON.parse(sent.init.body).b.d.a, ua)
+  })
+}
+
+test('ordinary Chrome and Safari visitors are not tracked', async () => {
+  for (const ua of [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+  ]) {
+    calls = []
+    waits = []
+    const res = await worker.fetch(req(ua), env, ctx)
+    assert.equal(await res.text(), 'the site')
+    assert.equal(waits.length, 0, ua)
+    assert.equal(calls.length, 1, ua)
+  }
+})
+
 test('missing settings send nothing and never break the site', async () => {
   for (const bad of [{}, { PLAINSIGNAL_DOMAIN_ID: 'short', PLAINSIGNAL_BOT_TOKEN: 't' }, { PLAINSIGNAL_DOMAIN_ID: '0000000001C' }]) {
     calls = []
